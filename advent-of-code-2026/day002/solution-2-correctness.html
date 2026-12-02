@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 2 · Solution 2 correctness</title>
+  <style>
+    body { margin: 0; color: var(--foreground, #202832); font: 1rem/1.5 var(--font-sans, system-ui, sans-serif); }
+    main { max-width: 46rem; margin-inline: auto; }
+    h1, h2 { line-height: 1.2; }
+    h1 { font-size: 1.85rem; margin: .15em 0 .45em; }
+    h2 { font-size: 1.2rem; margin: 1.25em 0 .5em; }
+    p { margin: .55em 0; }
+    code { font-family: var(--font-mono, monospace); }
+    li + li { margin-top: .45em; }
+    .label { font-size: .85rem; font-weight: 650; }
+    .box { padding: 16px; border-radius: var(--radius, 8px); background: var(--secondary, #edf3f8); color: var(--secondary-foreground, inherit); }
+    .formula { display: block; margin: .4em 0; font-size: 1.05em; font-weight: 700; }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    caption { text-align: left; margin-bottom: .5em; }
+    th, td { padding: .4em .3em; border-bottom: 1px solid var(--border, #c9d1d9); text-align: right; }
+    th:first-child { text-align: left; }
+    figure { margin: 1em 0; }
+    .track + .track { margin-top: 1em; }
+    .track ol { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .2rem; margin: .45em 0; padding: 0; list-style: none; }
+    .track li { margin: 0; text-align: center; }
+    .track b { display: block; border: 1px solid var(--border, #c9d1d9); border-radius: 4px; }
+    .track .choice b { border: 2px dashed var(--foreground, #202832); }
+    .track .pick b { border: 2px solid var(--foreground, #202832); background: var(--accent, #c5e8fb); color: var(--accent-foreground, #202832); }
+    .track small { display: block; font-size: .8rem; }
+    .rank { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin: .75em 0 0; padding: 0; list-style: none; }
+    .rank li { margin: 0; padding: .45rem .25rem; border: 1px solid var(--border, #c9d1d9); border-radius: 4px; text-align: center; }
+    .rank strong, .rank code, .rank small { display: block; }
+    .rank mark { background: var(--accent, #c5e8fb); color: var(--accent-foreground, #202832); }
+    .waypoints { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .25rem; margin: .75em 0; padding: 0; list-style: none; text-align: center; }
+    .waypoints li { margin: 0; }
+    .waypoints b { display: block; padding: .3em 0; border-radius: 4px; }
+    .waypoints small { display: block; }
+    .waypoints .red { background: #b91c1c; color: #fff; }
+    .waypoints .orange { background: #fdba74; color: #431407; }
+    .waypoints .green { background: #166534; color: #fff; }
+    .yellow { background: #fde047; color: #422006; }
+    .blue { background: #1d4ed8; color: #fff; }
+    .moves { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem 0; margin: .75em 0; }
+    .moves b { padding: .35em .2em; border-radius: 4px; text-align: center; }
+    .moves .yellow { grid-column: 1 / span 2; }
+    .moves .blue { grid-column: 1 / -1; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="label">DAY 2 · FULMINATING FARMLAND</p>
+    <h1>Why Solution 2 is correct</h1>
+    <p><code>ques.md</code> requires the longest available move at each step. <code>solve2</code> produces the same moves without comparing distances at each step.</p>
+  </header>
+
+  <h2>1. Choose a color, then use all its instructions</h2>
+  <div class="box">
+    <strong>Distance for one full block of a color</strong>
+    <code class="formula">max(dist) + 6 × (count − 1)</code>
+    <code>max(dist)</code> is the longest distance among the available colors. <code>count</code> is the number of remaining instructions for that color before the first move.
+  </div>
+  <p>The first move costs <code>max(dist)</code>. After that move, the robot is at the selected color.</p>
+  <p>The next waypoint of that color is 6 positions ahead. All other colors are 1 to 5 positions ahead.</p>
+  <p>The greedy rule thus uses all <code>count − 1</code> copies that remain. It selects the color by the first move, not by the block distance.</p>
+
+  <figure class="box">
+    <figcaption><strong>Example: <code>rybryb</code>.</strong> Read each row from left to right. The numbers show distance from the robot. A dashed box marks another available color. A solid shaded box marks the greedy choice.</figcaption>
+    <div class="track">
+      <p><strong>After <code>rr</code>:</strong> The robot is at red. Two blue and two yellow instructions remain.</p>
+      <ol aria-label="Distances from red">
+        <li><b>r</b><small>0</small></li><li><b>o</b><small>1</small></li>
+        <li class="choice" aria-label="Yellow: distance 2, available"><b>y</b><small>2</small></li><li><b>g</b><small>3</small></li>
+        <li class="pick" aria-label="Blue: distance 4, selected"><b>b</b><small>4</small></li><li><b>v</b><small>5</small></li><li><b>r</b><small>6</small></li>
+      </ol>
+      <p>Choose blue: <strong>4 &gt; 2</strong>.</p>
+    </div>
+    <div class="track">
+      <p><strong>After <code>rrb</code>:</strong> The robot is at blue. One blue and two yellow instructions remain.</p>
+      <ol aria-label="Distances from blue">
+        <li><b>b</b><small>0</small></li><li><b>v</b><small>1</small></li><li><b>r</b><small>2</small></li><li><b>o</b><small>3</small></li>
+        <li class="choice" aria-label="Yellow: distance 4, available"><b>y</b><small>4</small></li><li><b>g</b><small>5</small></li>
+        <li class="pick" aria-label="Blue: distance 6, selected"><b>b</b><small>6</small></li>
+      </ol>
+      <p>Choose blue again: <strong>6 &gt; 4</strong>. Then only yellow remains.</p>
+    </div>
+  </figure>
+
+  <h2>2. Why the fixed order gives the greedy sequence</h2>
+  <p>The forward pattern is <code>r o y g b v</code>. At red, the order from longest to shortest move is:</p>
+  <p class="box"><code>r (6) → v (5) → b (4) → g (3) → y (2) → o (1)</code></p>
+  <ol>
+    <li>At red, the greedy rule selects the first color in this list with a positive count.</li>
+    <li>It uses the full block for that color. All colors earlier in the list have zero remaining instructions.</li>
+    <li>The remaining colors are still in order of decreasing distance. Select the first color that remains, and repeat.</li>
+  </ol>
+  <p>For step 3, if the current color is red, the order is unchanged. Otherwise, each remaining color has a lower index in the forward pattern than the current color.</p>
+  <p>Let <code>cur</code> be the current index and <code>next</code> the index of a remaining color. The robot moves <code>6 − cur</code> positions to red, then <code>next</code> more positions.</p>
+  <p>The term <code>6 − cur</code> is the same for each choice. Thus, the largest remaining index gives the longest move, as in the list above.</p>
+  <figure class="box">
+    <figcaption><strong>After a blue block:</strong> Suppose green, yellow, and orange remain. From blue, the robot moves 2 positions to red before it reaches any of these colors.</figcaption>
+    <ol class="rank" aria-label="Remaining colors from longest to shortest move">
+      <li><strong>Green</strong><code><mark>2</mark> + 3 = 5</code><small>Longest</small></li>
+      <li><strong>Yellow</strong><code><mark>2</mark> + 2 = 4</code></li>
+      <li><strong>Orange</strong><code><mark>2</mark> + 1 = 3</code><small>Shortest</small></li>
+    </ol>
+    <p>The robot adds the same 2 positions to each distance from red. Green stays ahead of yellow, and yellow stays ahead of orange.</p>
+  </figure>
+  <p><strong>Induction:</strong> The list is correct at the start. Each full block removes the first available color and preserves the order of the remaining colors. Therefore, <code>solve2</code> produces the greedy sequence by using the fixed list and skipping absent colors.</p>
+  <p>The simulation advances before it checks the color and returns to index 0 after index 5. It therefore counts the distance to the first matching waypoint strictly ahead.</p>
+
+  <h2>3. Example: <code>rybryb</code></h2>
+  <table>
+    <caption>The blocks form <code>rrbbyy</code>.</caption>
+    <thead>
+      <tr><th scope="col">Block</th><th scope="col">First move</th><th scope="col">Repeat</th><th scope="col">Distance</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row"><code>rr</code></th><td>6</td><td>6</td><td>12</td></tr>
+      <tr><th scope="row"><code>bb</code></th><td>4</td><td>6</td><td>10</td></tr>
+      <tr><th scope="row"><code>yy</code></th><td>4</td><td>6</td><td>10</td></tr>
+    </tbody>
+    <tfoot><tr><th scope="row" colspan="3">Total</th><td><strong>32</strong></td></tr></tfoot>
+  </table>
+
+  <h3>3.1. Why choose blue after <code>rr</code>?</h3>
+  <p>After <code>rr</code>, the robot is at red. The only instructions left are two blue and two yellow.</p>
+  <figure class="box">
+    <figcaption><strong>Start at red and count the spaces to the right.</strong></figcaption>
+    <ol class="waypoints" aria-label="Waypoints ahead of the robot">
+      <li><b class="red"><abbr title="Red">R</abbr></b><small>0 · Start</small></li>
+      <li><b class="orange"><abbr title="Orange">O</abbr></b><small>1</small></li>
+      <li><b class="yellow"><abbr title="Yellow">Y</abbr></b><small>2</small></li>
+      <li><b class="green"><abbr title="Green">G</abbr></b><small>3</small></li>
+      <li><b class="blue"><abbr title="Blue">B</abbr></b><small>4</small></li>
+    </ol>
+    <div class="moves">
+      <b class="yellow">Yellow: 2</b>
+      <b class="blue">Blue: 4</b>
+    </div>
+    <p><strong>Choose blue: 4 &gt; 2.</strong> An instruction for blue makes the robot pass yellow without stopping. It stops at the first blue waypoint.</p>
+  </figure>
+</main>
+</body>
+</html>
