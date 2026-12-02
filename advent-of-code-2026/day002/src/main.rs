@@ -1,10 +1,61 @@
-use std::{collections::HashMap, fs::File, io::Read};
+use std::{
+    collections::HashMap,
+    fs::{self, File},
+    io::Read,
+};
+
+const FARTHEST_FIRST: [char; 6] = ['r', 'v', 'b', 'g', 'y', 'o'];
 
 fn main() {
-    solve1();
-    solve2();
+    let path: Vec<_> = fs::read_to_string("input-path.txt")
+        .expect("failed to read input-path.txt")
+        .chars()
+        .collect();
+    let program = fs::read_to_string("input-1.txt").expect("failed to read input-1.txt");
+
+    println!("solve1: {}", solve1_ai(&path, &program));
+
+    let (reordered, distance) = solve2_ai(&path, &program);
+    println!("sorted: {reordered}");
+    println!("solve2: {distance}");
 }
 
+fn solve1_ai(path: &[char], program: &str) -> usize {
+    walk_distance(path, program)
+}
+
+fn solve2_ai(path: &[char], program: &str) -> (String, usize) {
+    let mut counts = HashMap::new();
+    for color in program.chars() {
+        *counts.entry(color).or_insert(0) += 1;
+    }
+
+    let reordered: String = FARTHEST_FIRST
+        .into_iter()
+        .flat_map(|color| std::iter::repeat_n(color, counts.get(&color).copied().unwrap_or(0)))
+        .collect();
+    let distance = walk_distance(path, &reordered);
+
+    (reordered, distance)
+}
+
+fn walk_distance(path: &[char], program: &str) -> usize {
+    let mut waypoints = path.iter().copied().cycle().skip(1);
+
+    program
+        .chars()
+        .map(|color| {
+            let offset = waypoints
+                .by_ref()
+                .take(path.len())
+                .position(|waypoint| waypoint == color)
+                .expect("program color must appear in the path");
+            offset + 1
+        })
+        .sum()
+}
+
+#[allow(dead_code)]
 fn solve1() {
     let mut path = String::new();
     File::open("input-path.txt")
@@ -40,6 +91,7 @@ fn solve1() {
     println!("solve1: {}", total_walk);
 }
 
+#[allow(dead_code)]
 fn solve2() {
     let mut path = String::new();
     File::open("input-path.txt")
